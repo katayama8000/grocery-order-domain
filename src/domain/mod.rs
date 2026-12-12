@@ -2,6 +2,8 @@
 
 pub(crate) mod cart;
 pub(crate) mod fulfilment;
+#[cfg(test)]
+mod lean_tests;
 pub use cart::CartId;
 pub(crate) mod ordering;
 pub(crate) mod reservation;

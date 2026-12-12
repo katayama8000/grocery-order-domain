@@ -50,3 +50,7 @@ Repeat the same PUT to retry a checkout, or use a new ID to place another order.
 - The prototype uses one parcel per order. It has no frontend, authentication, live payments, or background scheduler.
 
 Run `cargo test --offline` after dependencies are cached. See [the Japanese design notes](domain-modeling.md) for the event flow and candidate boundaries.
+
+## Lean verification
+
+Run `sh proofs/check.sh` to prove the checkout specification and compare its generated cases with the Rust domain functions. See the [Japanese guide](proofs/README.md).
