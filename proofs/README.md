@@ -1,6 +1,6 @@
 # Leanで注文のルールを検証する
 
-ルートで `sh proofs/check.sh` を実行する。Leanは `proofs/lean-toolchain` に記載したバージョンを使う。elan以外で用意した場合は `LEAN_BIN=/absolute/path/to/lean sh proofs/check.sh` でも実行できる。追加のLeanパッケージやDBは不要。
+リポジトリのルートで `./proofs/check.sh` を実行する。Leanの指定は `proofs/lean-toolchain` にある。スクリプトは `LEAN_BIN`、バージョン別のローカルキャッシュ（既定は `~/.cache/grocery-order-domain/<version>/bin/lean`）、elanのLean、PATH上のLeanの順に探す。どれもなければ、elanで指定バージョンを用意するか、`LEAN_BIN=/absolute/path/to/lean ./proofs/check.sh` と指定する。スクリプト自身はダウンロードしない。追加のLeanパッケージやDBは不要。
 
 1. Leanで「新規の注文確定には結果待ちの決済の成功が必要」「失効後の成功は返金対象」「失効は二度適用しても同じ」「600秒の境界」を証明する。
 2. Leanから7状態×3決済結果の21件、7状態の失効、仮押さえ期限の前・ちょうど・後を6件、合計34件出力する。
