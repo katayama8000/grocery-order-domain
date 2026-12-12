@@ -19,7 +19,7 @@ pub struct CheckoutView {
 }
 
 impl CheckoutView {
-    fn read(shop: &Shop, id: CheckoutId) -> DomainResult<Self> {
+    pub(super) fn read(shop: &Shop, id: CheckoutId) -> DomainResult<Self> {
         Ok(Self {
             checkout_id: id,
             state: shop.checkout_state(id)?,
@@ -118,7 +118,7 @@ impl<R: ShopRepository + Send + Sync + 'static> CheckoutService<R> {
         .await
     }
 
-    async fn run<T: Send + 'static>(
+    pub(super) async fn run<T: Send + 'static>(
         &self,
         action: impl FnOnce(&mut Shop, u64) -> DomainResult<T> + Send + 'static,
     ) -> Result<T, UseCaseError> {

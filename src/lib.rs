@@ -6,10 +6,10 @@ mod domain;
 pub mod infrastructure;
 
 pub use application::{
-    CheckoutService, CheckoutView, DomainResult, PersistentShop, RepositoryError, Shop,
+    CartView, CheckoutService, CheckoutView, DomainResult, PersistentShop, RepositoryError, Shop,
     ShopRepository, UseCaseError,
 };
 pub use domain::{
-    Cart, CheckoutId, CheckoutState, DomainError, Fulfilment, PaymentOutcome, ProductId, SlotId,
-    HOLD_SECONDS,
+    Cart, CartId, CheckoutId, CheckoutState, DomainError, Fulfilment, PaymentOutcome, ProductId,
+    SlotId, HOLD_SECONDS,
 };

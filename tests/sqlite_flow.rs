@@ -90,3 +90,43 @@ fn concurrent_connections_cannot_both_hold_the_last_unit() {
         1
     );
 }
+
+#[test]
+fn a_checkout_snapshot_from_before_carts_can_still_be_loaded() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("shop.sqlite3");
+    let seed = Shop::new([(PRODUCT, 2)], [(SLOT, 2)]);
+    let id = CheckoutId(1);
+    let service = PersistentShop::new(SqliteShopRepository::open(&path, &seed).unwrap());
+    service
+        .execute(|shop| shop.start_checkout(id, cart(), SLOT, 0))
+        .unwrap();
+    drop(service);
+
+    let db = rusqlite::Connection::open(&path).unwrap();
+    let saved: String = db
+        .query_row("SELECT snapshot FROM shop_state", [], |row| row.get(0))
+        .unwrap();
+    let mut before_carts: serde_json::Value = serde_json::from_str(&saved).unwrap();
+    let object = before_carts.as_object_mut().unwrap();
+    assert!(object.remove("carts").is_some());
+    assert!(object.remove("cart_checkouts").is_some());
+    db.execute(
+        "UPDATE shop_state SET snapshot = ?1",
+        [before_carts.to_string()],
+    )
+    .unwrap();
+    drop(db);
+
+    let reopened = PersistentShop::new(SqliteShopRepository::open(&path, &seed).unwrap());
+    assert_eq!(
+        reopened.execute(|shop| shop.checkout_state(id)).unwrap(),
+        CheckoutState::Held
+    );
+    let cart_id = grocery_order_domain::CartId(1);
+    assert!(reopened
+        .execute(|shop| shop.create_cart(cart_id))
+        .unwrap()
+        .items
+        .is_empty());
+}

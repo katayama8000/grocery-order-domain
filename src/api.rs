@@ -1,5 +1,7 @@
 //! HTTPの入力を名前付きのユースケースに渡し、結果をHTTPレスポンスに変換する。
 
+mod cart;
+
 use std::num::NonZeroU32;
 
 use axum::{
@@ -18,6 +20,7 @@ use crate::{
 
 pub fn router<R: ShopRepository + Send + Sync + 'static>(service: CheckoutService<R>) -> Router {
     Router::new()
+        .merge(cart::routes::<R>())
         .route("/checkouts/{id}", get(status::<R>).put(start::<R>))
         .route("/checkouts/{id}/actions/{action}", post(action::<R>))
         .route("/checkouts/{id}/payment/result", post(payment_result::<R>))
@@ -169,6 +172,8 @@ impl IntoResponse for ApiError {
             DuplicateProduct => (Status::UNPROCESSABLE_ENTITY, "duplicate_product"),
             Domain(EmptyCart) => (Status::UNPROCESSABLE_ENTITY, "empty_cart"),
             Domain(UnknownCheckout) => (Status::NOT_FOUND, "unknown_checkout"),
+            Domain(UnknownCart) => (Status::NOT_FOUND, "unknown_cart"),
+            Domain(SlotNotSelected) => (Status::UNPROCESSABLE_ENTITY, "slot_not_selected"),
             Domain(OutOfStock(_)) => (Status::CONFLICT, "out_of_stock"),
             Domain(SlotUnavailable) => (Status::CONFLICT, "slot_unavailable"),
             Domain(CheckoutConflict) => (Status::CONFLICT, "checkout_conflict"),

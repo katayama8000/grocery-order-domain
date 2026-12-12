@@ -10,7 +10,22 @@ cargo run
 
 The API listens on `127.0.0.1:3000` by default and stores data in `waso.sqlite3`. Set `WASO_PORT` or `WASO_DB_PATH` to override either value. A new database starts with products 1 and 2 and delivery slot 1.
 
-## Example
+## Cart before checkout
+
+```sh
+cart=http://127.0.0.1:3000/carts/1
+curl -fsS -X PUT "$cart"
+curl -fsS -X PUT "$cart/items/1" -H 'Content-Type: application/json' -d '{"quantity":2}'
+curl -fsS -X PUT "$cart/items/2" -H 'Content-Type: application/json' -d '{"quantity":1}'
+curl -fsS -X DELETE "$cart/items/2"
+curl -fsS -X PUT "$cart/delivery-slot" -H 'Content-Type: application/json' -d '{"slot_id":1}'
+curl -fsS "$cart"
+curl -fsS -X PUT "$cart/checkout/101"
+```
+
+Setting an item replaces its quantity. A cart and its preferred slot survive a restart, but they reserve nothing. Starting checkout validates availability and creates the hold. Retrying with the same cart and checkout IDs returns the original checkout, even after editing the cart. Use a new checkout ID to start a new purchase. The direct checkout endpoint below still works; use a different checkout ID if running both examples against the same database.
+
+## Direct checkout example
 
 ```sh
 base=http://127.0.0.1:3000/checkouts/101

@@ -19,6 +19,10 @@ impl Cart {
         self.0.insert(product, quantity);
     }
 
+    pub(crate) fn remove(&mut self, product: ProductId) {
+        self.0.remove(&product);
+    }
+
     pub(crate) fn is_empty(&self) -> bool {
         self.0.is_empty()
     }
